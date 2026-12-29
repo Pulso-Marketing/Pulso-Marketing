@@ -61,12 +61,14 @@
   function pintar() {
     const poner = html => { if (html !== ultimo) { ultimo = html; $('main').innerHTML = html; } };
     $('aviso').hidden = Datos.modo !== 'error';
-    $('espia').hidden = !v.previa;
+    $('espia').hidden = !v.previa; $('lati').hidden = true;
     if (v.invita) { $('soy').hidden = true; return poner(invitacion()); }
     if (Datos.modo === 'link') return poner(linkCaido());
     if (Datos.modo === 'cargando' || (Datos.modo === 'error' && !Object.keys(E.marcas).length)) return;
     if (v.cliente && !v.previa) v.marca = Datos.marcaLink;
     const persona = Datos.yo();
+    $('lati').hidden = v.cliente || !persona;
+    if ($('lati-d').open) pintarPedidos();
     $('soy').hidden = v.cliente || !persona;
     if (persona) $('soy').textContent = persona.nombre + ' · Salir';
     if (Datos.modo === 'entrada') return poner(entrada());
@@ -397,6 +399,43 @@
     e.preventDefault();
     try { await Datos.crear('equipo', Datos.nuevoId(), { nombre: $('g-nombre').value.trim(), rol: $('g-rol').value.trim(), orden: Date.now() }); $('g').reset(); pintarGente(); }
     catch { $('g-err').textContent = 'No se pudo guardar. Probá de nuevo.'; }
+  };
+
+  // ---------- Lati ----------
+  const ESPERA = 'Lati pasa de lunes a viernes a eso de las 9:40, 14:40 y 17:40.';
+  function pintarPedidos() {
+    const l = Object.values(E.pedidos).sort((a, b) => b.creado.localeCompare(a.creado)).slice(0, 8);
+    const cartel = { pendiente: ['pendiente', 'En espera'], trabajando: ['pendiente', 'Lo está cargando'], listo: ['aprobado', 'Listo para controlar'], error: ['cambios', 'No pudo'], deshecho: ['borrador', 'Deshecho'] };
+    const html = l.map(p => `<li><b>${esc(E.marcas[p.marca]?.nombre)} · ${nombreMes(p.mes)}</b><span class="chip e-${cartel[p.estado][0]}">${cartel[p.estado][1]}</span><small>Lo pidió ${esc(p.pidio)}${p.estado === 'pendiente' ? '. ' + ESPERA : ''}</small>${p.resumen ? `<p>${esc(p.resumen)}</p>` : ''}${p.avisos.length ? `<ul>${p.avisos.map(a => `<li style="border:0;padding:2px 0">${esc(a)}</li>`).join('')}</ul>` : ''}${p.estado === 'listo' ? `<button type="button" class="mini" data-ver="${esc(p.id)}">Ver en el calendario</button><button type="button" class="mini" data-deshacer="${esc(p.id)}">Deshacer carga</button>` : ''}${p.estado === 'pendiente' || p.estado === 'error' ? `<button type="button" class="mini" data-cancelar="${esc(p.id)}">${p.estado === 'error' ? 'Quitar' : 'Cancelar pedido'}</button>` : ''}</li>`).join('') || '<li>Todavía no hay pedidos.</li>';
+    if (html !== $('la-lista').antes) { $('la-lista').antes = html; $('la-lista').innerHTML = html; }
+  }
+  $('lati').onclick = () => {
+    const h = fecha(mesInicial() + '-01'), pre = v.marca && v.mes ? v.mes : null;
+    $('la-marca').innerHTML = marcas().filter(m => !m.pausada).map(m => `<option value="${esc(m.id)}" ${m.id === v.marca ? 'selected' : ''}>${esc(m.nombre)}</option>`).join('');
+    const ms = [0, 1, 2, 3].map(n => { const d = new Date(h.getFullYear(), h.getMonth() + n, 1); return `${d.getFullYear()}-${dos(d.getMonth() + 1)}`; });
+    $('la-mes').innerHTML = ms.map(m => `<option value="${m}" ${m === (pre && ms.includes(pre) && pre !== ms[0] ? pre : ms[1]) ? 'selected' : ''}>${nombreMes(m)}</option>`).join('');
+    $('la-err').textContent = ''; pintarPedidos(); $('lati-d').showModal();
+  };
+  $('la-cerrar').onclick = () => $('lati-d').close();
+  $('la').onsubmit = async e => {
+    e.preventDefault();
+    const carpeta = $('la-carpeta').value.trim();
+    if (!/^https:\/\/drive\.google\.com\/.*(folders\/|[?&]id=)[\w-]{15,}/.test(carpeta)) { $('la-err').textContent = 'Ese link no es de una carpeta de Drive. Abrí la carpeta y copiá la dirección.'; return; }
+    const marca = $('la-marca').value, mes = $('la-mes').value;
+    if (Object.values(E.pedidos).some(p => p.marca === marca && p.mes === mes && ['pendiente', 'trabajando'].includes(p.estado))) { $('la-err').textContent = 'Ya hay un pedido en espera para esa marca y ese mes.'; return; }
+    $('la-pedir').disabled = true; $('la-err').textContent = '';
+    try { await Datos.crear('pedidos', null, { marca, mes, carpeta, plani: $('la-plani').value.trim() }); $('la-carpeta').value = $('la-plani').value = ''; pintarPedidos(); }
+    catch { $('la-err').textContent = 'No se pudo guardar el pedido. Probá de nuevo.'; }
+    $('la-pedir').disabled = false;
+  };
+  $('la-lista').onclick = async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const d = b.dataset;
+    if (d.ver) { const p = E.pedidos[d.ver]; $('lati-d').close(); ir('#marca-' + p.marca); setTimeout(() => { v.mes = p.mes; v.modo = 'semanas'; pintar(); }, 50); return; }
+    if (d.deshacer && !d.seguro) { d.seguro = '1'; b.textContent = 'Sí, borrar los borradores que cargó'; return; }
+    b.disabled = true;
+    try { if (d.deshacer) await Datos.deshacer(d.deshacer); else await Datos.borrar('pedidos', d.cancelar); pintarPedidos(); }
+    catch { $('la-err').textContent = 'No se pudo hacer. Probá de nuevo.'; b.disabled = false; }
   };
 
   // ---------- Eventos ----------

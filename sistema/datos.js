@@ -4,7 +4,7 @@
   const URL_BASE = 'https://tbzvsfjtzppamgsvrbpd.supabase.co';
   const CLAVE = 'sb_publishable_sEVKadetMW3-K65QVXlnjQ_p2d1-pbO';
   const sb = window.supabase.createClient(URL_BASE, CLAVE, { auth: { detectSessionInUrl: false, storageKey: 'pulso-sesion' } });
-  const estado = { marcas: {}, piezas: {}, mensajes: {}, equipo: {} };
+  const estado = { marcas: {}, piezas: {}, mensajes: {}, equipo: {}, pedidos: {} };
   const porId = l => Object.fromEntries((l || []).map(x => [x.id, x]));
   const vaciar = () => { for (const k in estado) estado[k] = {}; };
   let avisar = () => {}, token = null, usuario = null, turno = 0;
@@ -33,9 +33,9 @@
       } else if (!usuario) { vaciar(); Datos.modo = 'entrada'; }
       else {
         const equipo = await todo('equipo');
-        const [marcas, piezas, mensajes] = await Promise.all(['marcas', 'piezas', 'mensajes'].map(todo));
+        const [marcas, piezas, mensajes, pedidos] = await Promise.all(['marcas', 'piezas', 'mensajes', 'pedidos'].map(todo));
         if (mio !== turno) return;
-        estado.equipo = porId(equipo); estado.marcas = porId(marcas); estado.piezas = porId(piezas); estado.mensajes = porId(mensajes);
+        estado.equipo = porId(equipo); estado.marcas = porId(marcas); estado.piezas = porId(piezas); estado.mensajes = porId(mensajes); estado.pedidos = porId(pedidos);
         Datos.modo = Datos.yo() ? 'guardado' : 'sinacceso';
       }
     } catch { if (mio !== turno) return; Datos.modo = 'error'; }
@@ -92,7 +92,8 @@
     renovarAcceso: async marca => listo(await sb.rpc('renovar_acceso', { p_marca: marca })),
 
     nuevoId: () => crypto.randomUUID(),
-    async crear(col, id, datos) { listo(await sb.from(col).insert(col === 'equipo' ? datos : { ...datos, id })); await cargar(); },
+    async deshacer(id) { const n = listo(await sb.rpc('deshacer_pedido', { p_pedido: id })); await cargar(); return n; },
+    async crear(col, id, datos) { listo(await sb.from(col).insert(col === 'equipo' || col === 'pedidos' ? datos : { ...datos, id })); await cargar(); },
     async cambiar(col, id, datos) {
       if (!listo(await sb.from(col).update(datos).eq('id', id).select('id')).length) throw new Error('No se guardó');
       await cargar();

@@ -137,10 +137,13 @@ input.c,textarea,select.c{width:100%;font-size:16px;border:1px solid #b7aba7;bor
 </div></dialog>
 
 <style>
-#editar,#marca-d,#seguro,#gente-d,#link-d{width:min(660px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto}#marca-d,#seguro,#link-d{width:min(460px,calc(100vw - 24px))}
+#editar,#marca-d,#seguro,#gente-d,#link-d,#lati-d{width:min(660px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto}#marca-d,#seguro,#link-d{width:min(460px,calc(100vw - 24px))}
 .hoja{padding:26px;display:grid;gap:18px}.hoja h2{font-size:28px}.hoja label>span,.hoja legend{display:block;font-weight:500;margin-bottom:6px;padding:0}.hoja small{color:var(--suave);font-size:14px;display:block;margin-top:5px}
 .tres{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:14px}fieldset{border:0;padding:0;margin:0}.fin{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.fin .izq{margin-right:auto}
 .subidos{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}.subidos div{position:relative;width:84px;height:112px;border-radius:10px;overflow:hidden;background:var(--marron)}.subidos img,.subidos video{width:100%;height:100%;object-fit:cover}.subidos button{position:absolute;top:0;right:0;width:44px;height:44px;border:0;background:rgba(61,39,34,.8);color:#fff;font-size:20px;border-radius:0 0 0 12px}
+#main{padding-bottom:70px}#lati{position:fixed;right:max(16px,2vw);bottom:16px;z-index:8;display:flex;align-items:center;gap:8px;min-height:64px;border:2px solid var(--manteca);border-radius:99px;background:var(--marron);color:var(--crema);padding:6px 22px 6px 12px;font-weight:600}#lati img{height:52px;animation:latido 2.4s ease-in-out infinite}@keyframes latido{0%,30%,100%{transform:none}10%{transform:scale(1.08)}20%{transform:scale(.98)}}
+.saludo{display:flex;gap:18px;align-items:center;background:var(--marron);color:var(--crema);margin:-26px -26px 0;padding:22px 26px}.saludo img{height:104px;flex:none}.saludo h2{color:var(--manteca)}.saludo p{margin-top:6px;font-weight:300}
+.dupla{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pedidos{list-style:none;margin:0;padding:0}.pedidos li{border-top:1px solid var(--linea);padding:14px 0}.pedidos b{font-weight:600;margin-right:8px}.pedidos p{margin-top:6px}.pedidos ul{margin:6px 0 0;padding-left:20px}.pedidos small{margin:0}.pedidos .mini{margin-right:16px}
 .sumar{display:flex;gap:8px;margin-top:10px}.gente-l{list-style:none;margin:0;padding:0}.gente-l li{display:flex;flex-wrap:wrap;gap:0 16px;align-items:center;border-top:1px solid var(--linea);padding:8px 0}.gente-l div{margin-right:auto}.gente-l b{font-weight:600}.gente-l small{margin:0}.baja{opacity:.65}#g-sumar{display:grid;gap:14px;border-top:1px solid var(--linea);padding-top:18px}
 .colores{display:flex;gap:10px}.colores label{width:48px;height:48px;border-radius:50%;border:1px solid #a8938c;display:grid;place-items:center;cursor:pointer}.colores input{width:20px;height:20px;accent-color:var(--marron)}
 @media(max-width:520px){.tres{grid-template-columns:1fr 1fr}.tres label:first-child{grid-column:1/-1}}
@@ -181,6 +184,17 @@ input.c,textarea,select.c{width:100%;font-size:16px;border:1px solid #b7aba7;bor
   <label for="g-rol"><span>Qué hace</span><input class="c" id="g-rol" maxlength="30" placeholder="Ej: Diseño"></label></div>
   <p class="err" id="g-err" role="alert"></p>
   <div class="fin"><button type="button" class="b" id="g-cancelar">Cerrar</button><button class="b lleno" id="g-guardar">Sumar</button></div>
+</form></dialog>
+
+<button id="lati" hidden><img src="img/lati.svg" alt="">Pedile a Lati</button>
+<dialog id="lati-d" aria-labelledby="la-t"><form class="hoja" id="la">
+  <div class="saludo"><img src="img/lati.svg" alt=""><div><h2 id="la-t">Hola, soy Lati</h2><p>Pasame la carpeta del mes y te armo el calendario. Todo queda en borrador para que lo controles.</p></div></div>
+  <div class="dupla"><label for="la-marca"><span>Marca</span><select class="c" id="la-marca"></select></label><label for="la-mes"><span>Mes</span><select class="c" id="la-mes"></select></label></div>
+  <label for="la-carpeta"><span>Carpeta del mes en Drive</span><input class="c" id="la-carpeta" type="url" required maxlength="300" placeholder="https://drive.google.com/drive/folders/…"><small>Tiene que estar como "Cualquier persona con el enlace".</small></label>
+  <label for="la-plani"><span>Planificación (si no está en la carpeta)</span><textarea id="la-plani" rows="4" maxlength="20000" placeholder="Pegá acá el texto de Trello, con los días y los copies"></textarea></label>
+  <p class="err" id="la-err" role="alert"></p>
+  <div class="fin"><button type="button" class="b" id="la-cerrar">Cerrar</button><button class="b lleno" id="la-pedir">Pedírselo a Lati</button></div>
+  <div><b>Pedidos</b><ul class="pedidos" id="la-lista"></ul></div>
 </form></dialog>
 
 <dialog id="link-d" aria-labelledby="l-t"><div class="hoja"><h2 id="l-t">Link</h2><p id="l-texto"></p><label for="l-url" hidden>Link</label><input class="c" id="l-url" readonly><p class="err" id="l-err" role="alert"></p><div class="fin"><button class="b mal izq" id="l-renovar">Anular y crear otro</button><button class="b" id="l-cerrar">Cerrar</button><button class="b lleno" id="l-copiar">Copiar link</button></div></div></dialog>
