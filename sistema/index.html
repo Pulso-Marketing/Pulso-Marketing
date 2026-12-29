@@ -137,7 +137,7 @@ input.c,textarea,select.c{width:100%;font-size:16px;border:1px solid #b7aba7;bor
 </div></dialog>
 
 <style>
-#editar,#marca-d,#seguro,#gente-d,#link-d,#lati-d{width:min(660px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto}#marca-d,#seguro,#link-d{width:min(460px,calc(100vw - 24px))}
+#editar,#marca-d,#seguro,#gente-d,#link-d,#lati-d,#borrar-d{width:min(660px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto}#marca-d,#seguro,#link-d,#borrar-d{width:min(460px,calc(100vw - 24px))}
 .hoja{padding:26px;display:grid;gap:18px}.hoja h2{font-size:28px}.hoja label>span,.hoja legend{display:block;font-weight:500;margin-bottom:6px;padding:0}.hoja small{color:var(--suave);font-size:14px;display:block;margin-top:5px}
 .tres{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:14px}fieldset{border:0;padding:0;margin:0}.fin{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.fin .izq{margin-right:auto}
 .subidos{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}.subidos div{position:relative;width:84px;height:112px;border-radius:10px;overflow:hidden;background:var(--marron)}.subidos img,.subidos video{width:100%;height:100%;object-fit:cover}.subidos button{position:absolute;top:0;right:0;width:44px;height:44px;border:0;background:rgba(61,39,34,.8);color:#fff;font-size:20px;border-radius:0 0 0 12px}
@@ -173,7 +173,7 @@ input.c,textarea,select.c{width:100%;font-size:16px;border:1px solid #b7aba7;bor
   <div><label for="m-feed"><span>Lo que ya está publicado</span></label><div class="subidos" id="m-feed-ver"></div><input type="file" id="m-feed" accept="image/jpeg,image/png,image/webp" multiple><small id="m-info" role="status">Subí las últimas publicaciones, de la más nueva a la más vieja. Van debajo del contenido planificado.</small></div>
   <fieldset><legend>Color de la tarjeta</legend><div class="colores" id="m-colores"></div></fieldset>
   <p class="err" id="m-err" role="alert"></p>
-  <div class="fin"><button type="button" class="b izq" id="m-pausar">Pausar</button><button type="button" class="b" id="m-cancelar">Cancelar</button><button class="b lleno" id="m-guardar">Guardar</button></div>
+  <div class="fin"><button type="button" class="b mal" id="m-borrar">Eliminar marca</button><button type="button" class="b izq" id="m-pausar">Pausar</button><button type="button" class="b" id="m-cancelar">Cancelar</button><button class="b lleno" id="m-guardar">Guardar</button></div>
 </form></dialog>
 
 <dialog id="gente-d" aria-labelledby="g-t"><form class="hoja" id="g">
@@ -196,6 +196,8 @@ input.c,textarea,select.c{width:100%;font-size:16px;border:1px solid #b7aba7;bor
   <div class="fin"><button type="button" class="b" id="la-cerrar">Cerrar</button><button class="b lleno" id="la-pedir">Pedírselo a Lati</button></div>
   <div><b>Pedidos</b><ul class="pedidos" id="la-lista"></ul></div>
 </form></dialog>
+
+<dialog id="borrar-d" aria-labelledby="b-t"><div class="hoja"><h2 id="b-t">¿Eliminar la marca?</h2><p id="b-texto"></p><p class="err" id="b-err" role="alert"></p><div class="fin"><button class="b" id="b-no">No, dejarla</button><button class="b mal" id="b-si">Sí, eliminar</button></div></div></dialog>
 
 <dialog id="link-d" aria-labelledby="l-t"><div class="hoja"><h2 id="l-t">Link</h2><p id="l-texto"></p><label for="l-url" hidden>Link</label><input class="c" id="l-url" readonly><p class="err" id="l-err" role="alert"></p><div class="fin"><button class="b mal izq" id="l-renovar">Anular y crear otro</button><button class="b" id="l-cerrar">Cerrar</button><button class="b lleno" id="l-copiar">Copiar link</button></div></div></dialog>
 

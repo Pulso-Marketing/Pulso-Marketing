@@ -325,7 +325,7 @@
     $('m-nombre').value = m?.nombre || ''; $('m-ig').value = m?.ig ? '@' + m.ig : ''; $('m-err').textContent = '';
     perfilEd = m?.perfil || null; feedEd = [...(m?.feed || [])]; pintarFotosMarca();
     $('m').elements.color.value = String(m?.color ?? marcas().length % 5);
-    $('m-pausar').hidden = !m; $('m-pausar').textContent = m?.pausada ? 'Reactivar' : 'Pausar';
+    $('m-borrar').hidden = !m || !Datos.yo()?.admin; $('m-pausar').hidden = !m; $('m-pausar').textContent = m?.pausada ? 'Reactivar' : 'Pausar';
     $('marca-d').showModal();
   }
   function pintarFotosMarca() { $('m-perfil-ver').innerHTML = minis(perfilEd ? [perfilEd] : []); $('m-feed-ver').innerHTML = minis(feedEd); }
@@ -348,6 +348,20 @@
   $('m').onsubmit = e => { e.preventDefault(); guardarMarca({}); };
   $('m-pausar').onclick = () => guardarMarca({ pausada: !E.marcas[marcaEd].pausada });
   $('m-cancelar').onclick = () => $('marca-d').close();
+  $('m-borrar').onclick = () => {
+    const n = Object.values(E.piezas).filter(p => p.marca === marcaEd).length;
+    $('b-t').textContent = `¿Eliminar ${E.marcas[marcaEd].nombre}?`;
+    $('b-texto').textContent = `${n ? `Se ${n === 1 ? 'borra 1 pieza' : `borran sus ${n} piezas`} con las conversaciones` : 'No tiene contenido cargado. Se borra su calendario'} y el link del cliente deja de funcionar. No se puede recuperar. Lo que está en Drive no se toca.${n ? ' Si es por un tiempo, mejor pausala.' : ''}`;
+    $('b-err').textContent = ''; $('borrar-d').showModal();
+  };
+  $('b-no').onclick = () => $('borrar-d').close();
+  $('b-si').onclick = async () => {
+    const m = E.marcas[marcaEd], fs = [m.perfil, ...(m.feed || []), ...Object.values(E.piezas).filter(p => p.marca === m.id).flatMap(p => [...(p.archivos || []), p.portada])];
+    $('b-si').disabled = true;
+    try { await Datos.borrar('marcas', m.id); Datos.borrarArchivos(fs).catch(() => {}); $('borrar-d').close(); $('marca-d').close(); ir('#inicio'); }
+    catch { $('b-err').textContent = 'No se pudo eliminar. Probá de nuevo.'; }
+    $('b-si').disabled = false;
+  };
 
   // ---------- Equipo ----------
   $('soy').onclick = () => Datos.salir();
