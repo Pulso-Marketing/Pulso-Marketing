@@ -402,7 +402,7 @@
   };
 
   // ---------- Lati ----------
-  const ESPERA = 'Lati pasa de lunes a viernes a eso de las 9:40, 14:40 y 17:40.';
+  const ESPERA = 'Lati lo carga en su próxima pasada.';
   function pintarPedidos() {
     const l = Object.values(E.pedidos).sort((a, b) => b.creado.localeCompare(a.creado)).slice(0, 8);
     const cartel = { pendiente: ['pendiente', 'En espera'], trabajando: ['pendiente', 'Lo está cargando'], listo: ['aprobado', 'Listo para controlar'], error: ['cambios', 'No pudo'], deshecho: ['borrador', 'Deshecho'] };
